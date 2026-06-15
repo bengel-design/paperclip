@@ -22,9 +22,9 @@ A single-page HTML/Tailwind status page has been successfully implemented per ID
 - Responsive design with viewport configuration
 - Tailwind CSS utilities for styling:
   - `flex items-center justify-center` - centers content
-  - `h-screen` - full viewport height
-  - `bg-gray-50` - light gray background
-  - `text-5xl font-bold text-gray-900` - large bold dark text
+  - `min-h-screen` - full viewport height
+  - `bg-white` - white background
+  - `text-6xl font-semibold text-green-600` - large semibold green text indicating "online" status
 - No external dependencies except Tailwind CDN
 - Works in all modern browsers (no polyfills needed)
 
