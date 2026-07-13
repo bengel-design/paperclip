@@ -1,0 +1,44 @@
+{
+  "name": "status-page",
+  "version": "1.0.0",
+  "description": "Internal status page with quality gates",
+  "main": "index.html",
+  "scripts": {
+    "dev": "http-server . -p 3000 -o false",
+    "test": "playwright test",
+    "test:e2e": "playwright test --reporter=html,json",
+    "test:a11y": "axe --exit",
+    "test:lighthouse": "lighthouse http://localhost:3000 --output=json --output=html",
+    "lint": "npm run lint:js && npm run lint:css && npm run validate:html",
+    "lint:js": "eslint . --ext .js,.jsx,.ts,.tsx --max-warnings 0",
+    "lint:css": "stylelint '**/*.{css,scss}' --max-warnings 0",
+    "validate:html": "html-validate '**/*.html'",
+    "ci": "npm run lint && npm run test:e2e && npm run test:a11y && npm run test:lighthouse"
+  },
+  "keywords": [
+    "status",
+    "page",
+    "internal",
+    "monitoring"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/cli": "^4.9.0",
+    "@lhci/cli": "^0.11.0",
+    "@playwright/test": "^1.45.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.56.0",
+    "eslint-plugin-playwright": "^1.2.0",
+    "html-validate": "^8.15.0",
+    "http-server": "^14.1.0",
+    "lighthouse": "^11.4.0",
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

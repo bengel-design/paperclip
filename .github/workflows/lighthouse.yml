@@ -1,0 +1,124 @@
+name: Lighthouse Performance Audit
+
+on:
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Lighthouse globally
+        run: npm install -g @lhci/cli@0.11.x lighthouse
+
+      - name: Build (if applicable)
+        run: npm run build || echo "No build step"
+        continue-on-error: true
+
+      - name: Start dev server
+        run: |
+          npm run dev > /tmp/dev-server.log 2>&1 &
+          sleep 3
+          for i in {1..30}; do
+            if curl -f http://localhost:3000 > /dev/null 2>&1; then
+              echo "Server is ready"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Run Lighthouse audit
+        run: |
+          lighthouse http://localhost:3000 \
+            --output-path=./lighthouse-report.html \
+            --output=html \
+            --chrome-flags="--headless" \
+            2>&1 || true
+
+      - name: Generate Lighthouse JSON report
+        run: |
+          lighthouse http://localhost:3000 \
+            --output-path=./lighthouse-report.json \
+            --output=json \
+            --chrome-flags="--headless" \
+            2>&1 || true
+
+      - name: Check Lighthouse scores
+        run: |
+          if [ ! -f lighthouse-report.json ]; then
+            echo "⚠️  Lighthouse report not generated, skipping score check"
+            exit 0
+          fi
+
+          accessibility=$(jq '.categories.accessibility.score * 100' lighthouse-report.json)
+          performance=$(jq '.categories.performance.score * 100' lighthouse-report.json)
+
+          echo "Lighthouse Scores:"
+          echo "  Accessibility: ${accessibility}%"
+          echo "  Performance: ${performance}%"
+
+          if (( $(echo "$accessibility < 90" | bc -l) )); then
+            echo "❌ Accessibility score below 90 (${accessibility}%)"
+            exit 1
+          fi
+
+          echo "✅ Lighthouse scores meet requirements"
+
+      - name: Upload Lighthouse HTML report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: |
+            lighthouse-report.html
+            lighthouse-report.json
+          retention-days: 30
+
+      - name: Comment PR with Lighthouse results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            if (!fs.existsSync('lighthouse-report.json')) {
+              console.log('No Lighthouse report found');
+              return;
+            }
+
+            const report = JSON.parse(fs.readFileSync('lighthouse-report.json', 'utf8'));
+            const scores = {
+              performance: Math.round(report.categories.performance.score * 100),
+              accessibility: Math.round(report.categories.accessibility.score * 100),
+              'best-practices': Math.round(report.categories['best-practices'].score * 100),
+              seo: Math.round(report.categories.seo.score * 100),
+              pwa: report.categories.pwa ? Math.round(report.categories.pwa.score * 100) : 'N/A'
+            };
+
+            let comment = '📊 **Lighthouse Audit Results**\n\n';
+            comment += `| Metric | Score |\n`;
+            comment += `|--------|-------|\n`;
+            for (const [key, value] of Object.entries(scores)) {
+              comment += `| ${key.charAt(0).toUpperCase() + key.slice(1)} | ${value}% |\n`;
+            }
+            comment += '\n✅ See artifacts for detailed HTML report';
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });

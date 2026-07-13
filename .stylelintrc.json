@@ -1,0 +1,31 @@
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "property-no-unknown": [
+      true,
+      {
+        "ignoreProperties": ["/^--/"]
+      }
+    ],
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": ["apply", "tailwind", "layer", "screen"]
+      }
+    ],
+    "selector-pseudo-element-no-unknown": [
+      true,
+      {
+        "ignorePseudoElements": ["v-deep", "deep"]
+      }
+    ],
+    "no-descending-specificity": null,
+    "declaration-empty-statement": null,
+    "unit-no-unknown": [
+      true,
+      {
+        "ignoreUnits": ["/^[a-z%]+/"]
+      }
+    ]
+  }
+}

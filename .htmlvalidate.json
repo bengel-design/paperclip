@@ -1,0 +1,17 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "attr-quotes": "error",
+    "no-trailing-whitespace": "error",
+    "void-style": ["error", { "style": "omit" }],
+    "doctype-html": "error",
+    "no-inline-style": "warn",
+    "element-required-attributes": "warn",
+    "form-dup-name": "error",
+    "id-pattern": "error",
+    "no-dup-id": "error",
+    "no-implicit-button-type": "warn",
+    "heading-level": "warn",
+    "no-unknown-elements": "warn"
+  }
+}
